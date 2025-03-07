@@ -1,4 +1,5 @@
 import pandas as pd
+import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 from statsmodels.nonparametric.smoothers_lowess import lowess
@@ -27,3 +28,9 @@ for y in range(195,245,10):
     ax[1].axhline(y=y, linestyle="dotted", linewidth=.5, color="gray")
 
 plt.show()
+
+m, b = np.polyfit(c_nona.Date_numeric, c_nona.Weight, 1)
+if m > 0:
+    print(f"You're gaining weight at a rate of {m*7:.2f} lbs/week.")
+else:
+    print(f"You're losing weight at a rate of {-m*7:.2f} lbs/week.")
