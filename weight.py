@@ -36,7 +36,7 @@ for y in range(190,240,10):
 for y in range(195,245,10):
     ax[1].axhline(y=y, linestyle="dotted", linewidth=.5, color="gray")
 
-plt.show()
+plt.savefig("weight.png")
 
 m, b = np.polyfit(c_nonulls["date_nm"], c_nonulls["weight"], 1)
 if m > 0:
