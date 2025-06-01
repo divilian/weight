@@ -1,23 +1,32 @@
-import pandas as pd
+import polars as pl
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 from statsmodels.nonparametric.smoothers_lowess import lowess
 
-c = pd.read_csv("calorie_tracking.csv", parse_dates=['Date'])
+pl.Config.set_tbl_rows(1000)
+c = pl.read_csv("calorie_weight.csv", schema_overrides={"date": pl.Date})
 
-c_nona = c.dropna(subset=['Weight'])
-c_nona['Date_numeric'] = mdates.date2num(c_nona.Date)
-smoothed = lowess(c_nona.Weight, c_nona.Date_numeric, frac=.15)
+c_nonulls = (
+    c.drop_nulls(subset=['weight']).
+    with_columns(pl.col("date").map_elements(mdates.date2num,
+        return_dtype=float).
+        alias("date_nm"))
+)
+
+smoothed = lowess(c_nonulls["weight"], c_nonulls["date_nm"], frac=.15)
+smoothed_cals = lowess(c_nonulls["calories"], c_nonulls["date_nm"], frac=.25)
 
 fig, ax = plt.subplots(nrows=2, ncols=1, figsize=(12,6))
-ax[0].plot(c.Date, c.Calories, color="orange")
+ax[0].plot(c["date"], c["calories"], color="orange")
 ax[0].set_title("Calories consumed")
 ax[0].set_ylabel("Cals")
 ax[0].set_ylim(1750, None)
 ax[0].axhline(y=1800, linestyle="dotted", color="black")
 ax[0].axhline(y=2000, linestyle="dotted", color="gray")
-ax[1].plot(c.Date, c.Weight, color="blue")
+ax[0].plot(mdates.num2date(smoothed_cals[:,0]), smoothed_cals[:,1],
+    color="green")
+ax[0].plot(c["date"], c["weight"], color="blue")
 ax[1].set_title("Weight")
 ax[1].set_ylabel("Pounds")
 ax[1].set_ylim((190,240))
@@ -29,7 +38,7 @@ for y in range(195,245,10):
 
 plt.show()
 
-m, b = np.polyfit(c_nona.Date_numeric, c_nona.Weight, 1)
+m, b = np.polyfit(c_nonulls["date_nm"], c_nonulls["weight"], 1)
 if m > 0:
     print(f"You're gaining weight at a rate of {m*7:.2f} lbs/week.")
 else:
