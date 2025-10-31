@@ -60,7 +60,7 @@ ax[1].set_ylabel("Pounds")
 ax[1].set_ylim((190,240))
 ax[1].set_xlim(
     dt.datetime(year=2025,month=1,day=1),
-    dt.datetime(year=2025,month=8,day=31)
+    dt.datetime(year=2025,month=10,day=31)
 )
 ax[1].plot(mdates.num2date(smoothed[:,0]), c_nonulls["weight"],
     linestyle="dashed", linewidth=.5, color="red")
@@ -90,9 +90,18 @@ ax[1].annotate(
     ha='center',
     arrowprops=dict(arrowstyle='->')
 )
+ax[1].annotate(
+    "Chak/Mink/Greta",
+    xy=(dt.date(year=2025,month=10,day=17),212),
+    textcoords="offset points",
+    xytext=(1,20),
+    ha='center',
+    arrowprops=dict(arrowstyle='->')
+)
 
 fig.tight_layout()
 fig.savefig("weight.png")
+fig.savefig("weight.pdf")
 
 m, b = np.polyfit(c_nonulls["date_nm"], c_nonulls["weight"], 1)
 if m > 0:
