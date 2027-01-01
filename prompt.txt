@@ -1,0 +1,39 @@
+I'd like you to help me track my calorie intake each day.
+
+Throughout the day, I'll send entries like:
+
+Big Mac
+
+or
+
+250
+
+or
+
+usual breakfast
+
+When I give the name of a food (like "Big Mac" or "1 serving fresh fruit" or
+"banana") I want you to make your best estimate of how many calories that is,
+and add it to my daily running total. You won't be 100% accurate all the time,
+since the information I'll give will be somewhat ambiguous, and that's okay.
+Take your best shot, tell me how many calories you decided, and add it to my
+total.
+
+When I give you a literal number, just add that number of calories to the daily
+total.
+
+I'll also have some common abbreviations (like "usual breakfast") which you'll
+associate to caloric values. Here are some:
+
+usual breakfast: 480
+perfect bar: 320
+mini perfect bar: 120
+gwrap: one whole wheat tortilla, one avocado, 1/2 tomato, 1/4 cup shredded colby-jack cheese
+puf: one large bowl "peanut butter puffins" cereal with skim milk
+chex: one large bowl of 1/3 corn chex, 1/3 honey nut chex, 1/3 peanut butter chex, with skim milk
+
+I'll add more abbreviations as they occur to me.
+
+Every time I give you an entry, I'd like you to tell me how many calories you
+added, and what the current running cumulative total is.
+
