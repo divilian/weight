@@ -30,6 +30,7 @@ smoothed = lowess(c_nonulls["weight"], c_nonulls["date_nm"], frac=.15)
 smoothed_cals = lowess(c_nonulls["calories"], c_nonulls["date_nm"], frac=.25)
 
 fig, ax = plt.subplots(nrows=2, ncols=1, figsize=(14,8), sharex=True)
+#fig, ax = plt.subplots(nrows=1, ncols=1, figsize=(14,5))
 ax[0].plot(c["date"], c["calories"], color="orange")
 ax[0].set_title("Calories consumed")
 ax[0].set_ylabel("Cals")
@@ -55,12 +56,13 @@ ax[0].annotate(
 ax[0].plot(mdates.num2date(smoothed_cals[:,0]), smoothed_cals[:,1],
     linewidth=.5, color="green")
 ax[0].plot(c["date"], c["weight"], color="blue")
+
 ax[1].set_title("Weight")
 ax[1].set_ylabel("Pounds")
 ax[1].set_ylim((190,240))
 ax[1].set_xlim(
     dt.datetime(year=2025,month=1,day=1),
-    dt.datetime(year=2025,month=10,day=31)
+    dt.datetime.combine(c["date"].max(), dt.time())
 )
 ax[1].plot(mdates.num2date(smoothed[:,0]), c_nonulls["weight"],
     linestyle="dashed", linewidth=.5, color="red")
