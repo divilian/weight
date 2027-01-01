@@ -1,0 +1,42 @@
+#!/bin/bash
+set -euo pipefail
+
+launcher_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+component=org.local.CalorieCaptureDemo.desktop
+desktop_dir=${XDG_DATA_HOME:-$HOME/.local/share}/kglobalaccel
+desktop_file=$desktop_dir/$component
+name='Calorie capture demo'
+# Qt 5 key sequence for Meta+Space.
+key=$((0x10000000 | 0x20))
+action=(4 "$component" _launch "$name" "$name")
+
+kde_shortcuts() {
+    busctl --user call org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel "$@"
+}
+
+if [[ ${1:-} == --remove ]]; then
+    kde_shortcuts unregister ss "$component" _launch >/dev/null
+    rm -f -- "$desktop_file"
+    exit 0
+fi
+if (( $# != 0 )); then
+    printf 'Usage: %s [--remove]\n' "$0" >&2
+    exit 2
+fi
+
+if [[ $(kde_shortcuts isGlobalShortcutAvailable is "$key" "$component") != 'b true' ]]; then
+    printf 'Super+Space is already assigned in KDE.\n' >&2
+    exit 1
+fi
+
+mkdir -p -- "$desktop_dir"
+printf '[Desktop Entry]\nType=Application\nName=%s\nExec="%s/capture-food"\n' \
+    "$name" "$launcher_dir" > "$desktop_file"
+
+kde_shortcuts doRegister as "${action[@]}"
+# SetPresent (2) and NoAutoloading (4) apply the requested key immediately.
+if [[ $(kde_shortcuts setShortcut asaiu "${action[@]}" 1 "$key" 6) != "ai 1 $key" ]]; then
+    printf 'KDE did not register Super+Space.\n' >&2
+    exit 1
+fi
+printf 'Installed KDE shortcut Super+Space.\n'

@@ -1,0 +1,54 @@
+#!/bin/bash
+set -euo pipefail
+
+runtime_dir=${XDG_RUNTIME_DIR:?Run this from your desktop session}/calorie-capture-demo
+mkdir -p -m 700 -- "$runtime_dir"
+exec {lock_fd}>"$runtime_dir/lock"
+flock -n -E 75 "$lock_fd" || {
+    status=$?
+    if (( status == 75 )); then
+        exit 0
+    fi
+    exit "$status"
+}
+
+state_file=$runtime_dir/total
+demo_calories=100
+
+read_today_total() {
+    today=$(date +%F)
+    total=0
+    if [[ -f $state_file ]]; then
+        read -r saved_date saved_total < "$state_file"
+        if [[ $saved_date == "$today" ]]; then
+            total=$saved_total
+        fi
+    fi
+}
+
+read_today_total
+if entry=$(kdialog --title 'Calorie capture demo' --ok-label 'Add' \
+    --inputbox "Today: $total demo calories. What did you eat?" ''); then
+    entry=${entry#"${entry%%[![:space:]]*}"}
+    entry=${entry%"${entry##*[![:space:]]}"}
+    [[ -n $entry ]] || exit 0
+else
+    status=$?
+    if (( status == 1 )); then
+        exit 0
+    fi
+    exit "$status"
+fi
+
+# A dialog left open across midnight counts toward the day it is submitted.
+read_today_total
+total=$((total + demo_calories))
+printf '%s %s\n' "$today" "$total" > "$state_file.new"
+mv -f -- "$state_file.new" "$state_file"
+
+# Desktop notification bodies can interpret XML markup.
+entry=${entry//&/\&amp;}
+entry=${entry//</\&lt;}
+entry=${entry//>/\&gt;}
+notify-send --app-name='Calorie capture demo' --transient --expire-time=4000 -- \
+    'Calorie capture demo' "$entry added · +$demo_calories demo calories · $total today"
